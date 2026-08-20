@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Repository</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="logo">🛡️ CyberRepo</div>
+    <nav>
+      <a href="#" data-page="dashboard" class="active"><span>📊</span> Dashboard</a>
+      <a href="#" data-page="files"><span>📁</span> Files</a>
+      <a href="#" data-page="upload" id="uploadLink" style="display:none;"><span>⬆️</span> Upload</a>
+      <a href="#" data-page="admin-users" id="adminUsersLink" style="display:none;"><span>👥</span> Users</a>
+      <a href="#" data-page="admin-logs" id="adminLogsLink" style="display:none;"><span>📜</span> Logs</a>
+      <a href="#" data-page="profile"><span>👤</span> Profile</a>
+      <a href="#" id="logoutBtn"><span>🚪</span> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+    <!-- Login Page -->
+    <section id="page-login" class="page active">
+      <div class="auth-container">
+        <div class="auth-card">
+          <h1>🛡️ Cyber Repository</h1>
+          <p>Login untuk mengakses tools</p>
+          <form id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit">Login</button>
+          </form>
+          <div class="divider">atau</div>
+          <button id="googleLoginBtn" class="google-btn">🔵 Login dengan Google</button>
+          <p>Belum punya akun? <a href="#" id="gotoRegister">Daftar</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register Page -->
+    <section id="page-register" class="page">
+      <div class="auth-container">
+        <div class="auth-card">
+          <h1>🛡️ Daftar</h1>
+          <form id="registerForm">
+            <input type="text" id="regName" placeholder="Nama Lengkap" required>
+            <input type="email" id="regEmail" placeholder="Email" required>
+            <input type="password" id="regPassword" placeholder="Password" required>
+            <button type="submit">Daftar</button>
+          </form>
+          <p>Sudah punya akun? <a href="#" id="gotoLogin">Login</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <h2>📊 Dashboard</h2>
+      <div class="stats">
+        <div class="stat-card"><h3 id="totalFiles">0</h3><p>Total Files</p></div>
+        <div class="stat-card"><h3 id="totalUsers">0</h3><p>Total Users</p></div>
+        <div class="stat-card"><h3 id="totalDownloads">0</h3><p>Total Downloads</p></div>
+      </div>
+      <div class="recent">
+        <h3>📂 Recent Uploads</h3>
+        <table id="recentTable">
+          <thead><tr><th>Nama</th><th>Kategori</th><th>Uploader</th><th>Tanggal</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Files -->
+    <section id="page-files" class="page">
+      <h2>📁 Daftar File</h2>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Cari file...">
+        <select id="categoryFilter">
+          <option value="all">Semua Kategori</option>
+          <option value="apk_bug">APK Bug</option>
+          <option value="api_apk">API APK</option>
+          <option value="sc_bug_wa">SC Bug WA</option>
+        </select>
+      </div>
+      <table id="fileTable">
+        <thead><tr><th>Nama</th><th>Kategori</th><th>Versi</th><th>Uploader</th><th>Download</th></tr></thead>
+        <tbody id="fileBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Upload -->
+    <section id="page-upload" class="page">
+      <h2>⬆️ Upload File</h2>
+      <form id="uploadForm" enctype="multipart/form-data">
+        <input type="text" id="fileName" placeholder="Nama File" required>
+        <select id="fileCategory" required>
+          <option value="">Pilih Kategori</option>
+          <option value="apk_bug">APK Bug</option>
+          <option value="api_apk">API APK</option>
+          <option value="sc_bug_wa">SC Bug WA</option>
+        </select>
+        <input type="text" id="fileVersion" placeholder="Versi (contoh: 1.0)">
+        <textarea id="fileDesc" placeholder="Deskripsi"></textarea>
+        <input type="file" id="fileInput" required>
+        <button type="submit">Upload</button>
+      </form>
+    </section>
+
+    <!-- Admin Users -->
+    <section id="page-admin-users" class="page">
+      <h2>👥 Manajemen User</h2>
+      <table id="userTable">
+        <thead><tr><th>ID</th><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="userBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Admin Logs -->
+    <section id="page-admin-logs" class="page">
+      <h2>📜 Activity Logs</h2>
+      <table id="logTable">
+        <thead><tr><th>User</th><th>Aksi</th><th>Detail</th><th>Waktu</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Profile -->
+    <section id="page-profile" class="page">
+      <h2>👤 Profil</h2>
+      <div class="profile-card">
+        <p><strong>Nama:</strong> <span id="profileName"></span></p>
+        <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+        <p><strong>Role:</strong> <span id="profileRole"></span></p>
+        <hr>
+        <h4>Ganti Password</h4>
+        <form id="changePasswordForm">
+          <input type="password" id="oldPassword" placeholder="Password Lama" required>
+          <input type="password" id="newPassword" placeholder="Password Baru" required>
+          <button type="submit">Update Password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
